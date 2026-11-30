@@ -37,7 +37,7 @@ Le prototype est un robot suiveur de ligne rapide, à l'échelle réduite. Il :
 - surveille la charge de sa batterie et s'arrête de façon sécuritaire avant qu'elle ne soit trop faible ;
 - signale s'il a perdu la ligne, au lieu de continuer au hasard.
 
-Une personne peut démarrer et arrêter le robot avec un bouton et régler sa vitesse avec un potentiomètre, sans modifier le code. L'état du robot est affiché par une LED RVB et une barre de 8 DEL WS2812B.
+Une personne peut démarrer et arrêter le robot avec un bouton et régler sa vitesse avec un potentiomètre, sans modifier le code. L'état du robot est affiché par une LED RGB et une barre de 8 DEL WS2812B.
 
 ---
 
@@ -47,7 +47,7 @@ Une personne peut démarrer et arrêter le robot avec un bouton et régler sa vi
 > - Les entrées (à gauche) sont lues et filtrées par le Nano ESP32.
 > - La position de la ligne sert à calculer l'écart de vitesse entre la roue gauche et la roue droite.
 > - La machine à états décide du mode selon la distance de l'obstacle, la charge de la batterie, la présence de la ligne et les appuis sur le bouton.
-> - Les sorties (à droite) dépendent du mode et des mesures : les moteurs bougent, la LED RVB indique l'état et la barre WS2812B affiche la vitesse et le mode.
+> - Les sorties (à droite) dépendent du mode et des mesures : les moteurs bougent, la LED RGB indique l'état et la barre WS2812B affiche la vitesse et le mode.
 
 ---
 
@@ -58,11 +58,11 @@ Une personne peut démarrer et arrêter le robot avec un bouton et régler sa vi
 | **Capteur à sortie analogique** | Diviseur de tension sur la batterie (mesure de la charge), lu par l'ADC |
 | **Capteur à sortie numérique** | 5 capteurs de ligne Keyestudio + capteur ultrason HC-SR04 |
 | **Sortie analogique / PWM** | 2 moteurs TT commandés en PWM par le TB6612FNG |
-| **Sortie numérique (marche/arrêt)** | LED RVB d'état (chaque couleur allumée ou éteinte) |
+| **Sortie numérique (marche/arrêt)** | LED RGB d'état (chaque couleur allumée ou éteinte) |
 | **Composant nouveau** | Barre de 8 DEL adressables WS2812B (protocole NeoPixel, 1 fil) |
 | **Au moins 2 modes** | ATTENTE, SUIVI, OBSTACLE, LIGNE PERDUE, BATTERIE FAIBLE |
 | **Interaction locale** | Bouton (changer de mode) + potentiomètre (vitesse de base) |
-| **Rétroaction perceptible** | Mouvement + lumière (LED RVB et barre WS2812B) |
+| **Rétroaction perceptible** | Mouvement + lumière (LED RGB et barre WS2812B) |
 | **Fonctionnement autonome** | Démarre seul à la mise sous tension (`main.py`) |
 
 ---
@@ -116,19 +116,19 @@ Une personne peut démarrer et arrêter le robot avec un bouton et régler sa vi
 | **A4** | 11 | Capteur de ligne S5 (extrême droite) | Entrée numérique |
 | **A5** | 12 | Diviseur batterie 20 kΩ / 10 kΩ | Entrée analogique (ADC) |
 | **A6** | 13 | Potentiomètre 10 kΩ (curseur) | Entrée analogique (ADC) |
-| **A7** | 14 | LED RVB — vert (via 100 Ω) | Sortie numérique |
+| **A7** | 14 | LED RGB — vert (via 100 Ω) | Sortie numérique |
 | **D2** | 5 | Bouton de mode (autre patte → GND) | Entrée numérique, pull-up interne |
 | **D3** | 6 | TB6612 PWMA (vitesse moteur gauche) | Sortie PWM |
 | **D4** | 7 | TB6612 AIN1 | Sortie numérique |
 | **D5** | 8 | TB6612 AIN2 | Sortie numérique |
-| **D6** | 9 | LED RVB — bleu (via 100 Ω) | Sortie numérique |
+| **D6** | 9 | LED RGB — bleu (via 100 Ω) | Sortie numérique |
 | **D7** | 10 | TB6612 BIN1 | Sortie numérique |
 | **D8** | 17 | TB6612 BIN2 | Sortie numérique |
 | **D9** | 18 | TB6612 PWMB (vitesse moteur droit) | Sortie PWM |
 | **D10** | 21 | HC-SR04 TRIG | Sortie numérique |
 | **D11** | 38 | HC-SR04 ECHO | Entrée numérique |
 | **D12** | 47 | Barre WS2812B DIN (via 330 Ω) | Sortie numérique série |
-| **D13** | 48 | LED RVB — rouge (via 220 Ω) | Sortie numérique |
+| **D13** | 48 | LED RGB — rouge (via 220 Ω) | Sortie numérique |
 | **VIN** | — | Bus +7,4 V | Alimentation |
 | **3V3** | — | Rail 3V3 | Alimentation |
 | **GND** | — | Rail GND commun | Masse |
@@ -144,7 +144,7 @@ Le travail est partagé en deux volets. Chaque membre fait ses propres commits p
 | Volet | Responsable | Tâches |
 | :--- | :--- | :--- |
 | **Matériel et mouvement** | David | Câblage et alimentation (batterie, interrupteur, rail 3V3), châssis imprimé en 3D, classe Moteurs (TB6612FNG, PWM), lecture et calibration des 5 capteurs de ligne, algorithme de suivi (position pondérée et correction proportionnelle). |
-| **Interaction, sécurité et rétroaction** | Michael | HC-SR04 (distance, obstacle), mesure de la batterie (diviseur, filtrage, seuil), potentiomètre et bouton (anti-rebond, appui court ou long), LED RVB et barre WS2812B (`affichage.py`), machine à états et gestion des erreurs. |
+| **Interaction, sécurité et rétroaction** | Michael | HC-SR04 (distance, obstacle), mesure de la batterie (diviseur, filtrage, seuil), potentiomètre et bouton (anti-rebond, appui court ou long), LED RGB et barre WS2812B (`affichage.py`), machine à états et gestion des erreurs. |
 | **Commun** | Les deux | Programmes de test dans `test/`, intégration dans `main.py`, `README`, vidéo de secours, journal de contribution. |
 
 

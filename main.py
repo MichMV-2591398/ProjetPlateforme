@@ -1,5 +1,5 @@
 # main.py — Suivi de ligne + arrêt devant un obstacle.
-# 5 capteurs IR + 2 moteurs + potentiomètre + capteur ultrason HC-SR04 + LED RVB d'état
+# 5 capteurs IR + 2 moteurs + potentiomètre + capteur ultrason HC-SR04 + LED RGB d'état
 # + matrice de DEL 8x8 Keyestudio (HT16K33) en I2C.
 # Alimentation : batterie externe USB (5 V) branchée dans le port USB du Nano.
 #
@@ -8,7 +8,7 @@
 #                                 V -> 3V3 (rail +), G -> GND (rail -)
 #   Potentiomètre : gauche -> 3V3, milieu -> A6, droite -> GND
 #   HC-SR04 : VCC -> 3V3, GND -> GND, TRIG -> D10, ECHO -> D11
-#   LED RVB (cathode commune) : R -> 220 Ω -> D1, G -> 100 Ω -> A7, B -> 100 Ω -> D6,
+#   LED RGB (cathode commune) : R -> 220 Ω -> D1, G -> 100 Ω -> A7, B -> 100 Ω -> D6,
 #                               patte la plus longue -> GND
 #   Matrice 8x8 I2C : VCC -> 3V3 (ou VBUS 5 V), GND -> GND, SDA -> A5, SCL -> D12
 #   TB6612 : VM -> VBUS (USB) ou batterie, VCC et STBY -> 3V3, GND -> GND
@@ -50,7 +50,7 @@ MATRIX_ADDR = 0x70              # adresse I2C (interrupteurs A0-A2 à 0 = 0x70)
 MATRIX_BRIGHTNESS = 5           # luminosité de 0 à 15
 MATRIX_MIRROR = False           # True si les motifs s'affichent à l'envers (miroir)
 
-# Couleur de la LED RVB et clignotement (ms, 0 = fixe) pour chaque état
+# Couleur de la LED RGB et clignotement (ms, 0 = fixe) pour chaque état
 LED_FOR_STATUS = {
     "SUIVI":        ("green", 0),
     "RECHERCHE":    ("orange", 0),
@@ -312,7 +312,7 @@ try:
         left.set_speed(left_speed)
         right.set_speed(right_speed)
 
-        # LED RVB : couleur selon l'état (on prend le premier mot, ex. « ERREUR : ... » -> ERREUR)
+        # LED RGB : couleur selon l'état (on prend le premier mot, ex. « ERREUR : ... » -> ERREUR)
         key = status.split(" :")[0].split(" (")[0]
         color, blink = LED_FOR_STATUS.get(key, ("off", 0))
         led.show(color, now, blink)

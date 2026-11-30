@@ -48,7 +48,7 @@ BUTTON_PIN = Pins.D2
 DEBOUNCE_MS = 50
 LONG_PRESS_MS = 1500
 
-# ---------------- LED RVB (cathode commune) ----------------
+# ---------------- LED RGB (cathode commune) ----------------
 LED_R, LED_G, LED_B = Pins.D13, Pins.A7, Pins.D6
 
 # ---------------- Barre WS2812B ----------------

@@ -1,4 +1,4 @@
-# test_rgb_led.py — Test de la LED RVB d'état (cathode commune).
+# test_rgb_led.py — Test de la LED RGB d'état (cathode commune).
 # Branchements : rouge -> 220 Ω -> D1, vert -> 100 Ω -> A7, bleu -> 100 Ω -> D6,
 #                patte la plus longue (cathode) -> GND.
 # Chaque couleur s'allume pendant 1,5 s.
