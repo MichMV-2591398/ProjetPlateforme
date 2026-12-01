@@ -1,19 +1,16 @@
-# test_rgb_led.py — Test de la LED RVB d'état (cathode commune).
-# Branchements : rouge -> 220 Ω -> D1, vert -> 100 Ω -> A7, bleu -> 100 Ω -> D6,
-#                patte la plus longue (cathode) -> GND.
-# Chaque couleur s'allume pendant 1,5 s.
-
 from machine import Pin
 from time import sleep_ms
 
-RED_PIN = 43     # D1 (D13 ne fonctionne pas sur notre carte)
+RED_PIN = 43     # D1
 GREEN_PIN = 14   # A7
 BLUE_PIN = 9     # D6
 
-r = Pin(RED_PIN, Pin.OUT, value=0)
-g = Pin(GREEN_PIN, Pin.OUT, value=0)
-b = Pin(BLUE_PIN, Pin.OUT, value=0)
+# Anode commune : 1 sur une broche éteint sa couleur.
+r = Pin(RED_PIN, Pin.OUT, value=1)
+g = Pin(GREEN_PIN, Pin.OUT, value=1)
+b = Pin(BLUE_PIN, Pin.OUT, value=1)
 
+# Dans ce tableau, 1 signifie « je veux cette couleur ».
 COLORS = (
     ("Rouge (arrêt)", 1, 0, 0),
     ("Vert (suivi)", 0, 1, 0),
@@ -24,21 +21,26 @@ COLORS = (
 )
 
 def show(red, green, blue):
-    r.value(red)
-    g.value(green)
-    b.value(blue)
+    # 1 demandé → 0 sur la broche (allumé)
+    # 0 demandé → 1 sur la broche (éteint)
+    r.value(1 - red)
+    g.value(1 - green)
+    b.value(1 - blue)
 
 try:
     for name, red, green, blue in COLORS:
         print(name)
         show(red, green, blue)
         sleep_ms(1500)
+
     print("Clignotement rouge (batterie faible)")
     for _ in range(6):
         show(1, 0, 0)
         sleep_ms(250)
         show(0, 0, 0)
         sleep_ms(250)
+
     print("Test terminé")
+
 finally:
-    show(0, 0, 0)
+    show(0, 0, 0)  # Envoie 1 aux trois broches : tout est éteint.
