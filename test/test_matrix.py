@@ -8,6 +8,7 @@ from time import sleep_ms
 SDA_PIN = 12    # A5
 SCL_PIN = 47    # D12
 ADDR = 0x70     # interrupteurs d'adresse A0, A1, A2 tous à 0
+ROTATE_180 = True   # matrice montée tête en bas sur la console (même réglage que MATRIX_ROTATE_180 dans main.py)
 
 HEART = (0b00000000, 0b01100110, 0b11111111, 0b11111111,
          0b11111111, 0b01111110, 0b00111100, 0b00011000)
@@ -22,6 +23,8 @@ print("Appareils I2C trouvés :", [hex(a) for a in found])
 
 
 def show(rows):
+    if ROTATE_180:      # rotation de 180° = lignes inversées + chaque ligne en miroir
+        rows = [int("{:08b}".format(b)[::-1], 2) for b in reversed(rows)]
     data = bytearray(17)
     for r, bits in enumerate(rows):
         data[1 + 2 * r] = bits
@@ -36,7 +39,7 @@ else:
     i2c.writeto(ADDR, bytes((0x21,)))         # oscillateur
     i2c.writeto(ADDR, bytes((0x81,)))         # affichage allumé
     i2c.writeto(ADDR, bytes((0xE0 | 8,)))     # luminosité moyenne
-    for name, pattern in (("Coeur", HEART), ("Flèche", ARROW), ("X", CROSS)):
+    for name, pattern in (("Coeur", HEART), ("Flèche (doit pointer vers le haut)", ARROW), ("X", CROSS)):
         print(name)
         show(pattern)
         sleep_ms(1500)
@@ -48,4 +51,5 @@ else:
             show(rows)
             sleep_ms(40)
     show([0] * 8)
-    print("Test terminé. Si les motifs sont à l'envers, mets MATRIX_MIRROR = True dans main.py.")
+    print("Test terminé. Si la flèche pointe vers le bas, mets ROTATE_180 = False (ici et dans main.py).")
+    print("Si les motifs sont en miroir, mets MATRIX_MIRROR = True dans main.py.")
