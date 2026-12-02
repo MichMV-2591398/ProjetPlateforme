@@ -10,7 +10,7 @@
 #   HC-SR04 : VCC -> 3V3, GND -> GND, TRIG -> D10, ECHO -> D11
 #   LED RGB (cathode commune) : R -> 220 Ω -> D1, G -> 100 Ω -> A7, B -> 100 Ω -> D6,
 #                               patte la plus longue -> GND
-#   Matrice 8x8 I2C : VCC -> 3V3 (ou VBUS 5 V), GND -> GND, SDA -> A5, SCL -> D12
+#   Matrice 8x8 I2C : VCC -> 3V3 (ou VBUS 5 V), GND -> GND, SDA -> D2, SCL -> A5
 #   TB6612 : VM -> VBUS (USB) ou batterie, VCC et STBY -> 3V3, GND -> GND
 #            D3 -> PWMA, D4 -> AIN1, D5 -> AIN2 (moteur gauche sur AO1/AO2)
 #            D9 -> PWMB, D7 -> BIN1, D8 -> BIN2 (moteur droit sur BO1/BO2)
@@ -25,7 +25,7 @@ POT_PIN = 13                    # A6
 TRIG_PIN = 21                   # D10
 ECHO_PIN = 38                   # D11
 LED_R, LED_G, LED_B = 43, 14, 9 # D1, A7, D6 (rouge déplacé de D13 vers D1)
-I2C_SDA, I2C_SCL = 12, 47       # A5, D12
+I2C_SDA, I2C_SCL = 5, 12        # D2, A5
 PWMA, AIN1, AIN2 = 6, 7, 8      # D3, D4, D5
 PWMB, BIN1, BIN2 = 18, 10, 17   # D9, D7, D8
 
@@ -182,6 +182,15 @@ PATTERNS = {
 }
 
 
+def reverse_bits(b):
+    """Miroir d'un octet (bit 7 <-> bit 0). MicroPython ne gère pas [::-1] sur les chaînes."""
+    r = 0
+    for _ in range(8):
+        r = (r << 1) | (b & 1)
+        b >>= 1
+    return r
+
+
 class MatrixDisplay:
     """Matrice de DEL 8x8 Keyestudio (puce HT16K33) en I2C.
     Si la matrice est absente, le robot continue sans elle."""
@@ -214,7 +223,7 @@ class MatrixDisplay:
         data = bytearray(17)            # adresse 0x00 + 8 lignes x 2 octets
         for row, bits in enumerate(PATTERNS[name]):
             if MATRIX_MIRROR:
-                bits = int("{:08b}".format(bits)[::-1], 2)
+                bits = reverse_bits(bits)
             data[1 + 2 * row] = bits
         self.i2c.writeto(self.addr, data)
 

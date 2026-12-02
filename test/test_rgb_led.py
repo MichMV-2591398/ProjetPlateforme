@@ -1,14 +1,14 @@
 # test_rgb_led.py — Test de la LED RGB d'état (cathode commune).
-# Branchements : rouge -> 220 Ω -> D1, vert -> 100 Ω -> A7, bleu -> 100 Ω -> D6,
+# Branchements : rouge -> 220 Ω -> D6, vert -> 100 Ω -> A7, bleu -> 100 Ω -> D1 (TX),
 #                patte la plus longue (cathode) -> GND.
 # Chaque couleur s'allume pendant 1,5 s.
 
 from machine import Pin
 from time import sleep_ms
 
-RED_PIN = 43     # D1 (D13 ne fonctionne pas sur notre carte)
+RED_PIN = 9      # D6
 GREEN_PIN = 14   # A7
-BLUE_PIN = 9     # D6
+BLUE_PIN = 43    # D1 (TX)
 
 r = Pin(RED_PIN, Pin.OUT, value=0)
 g = Pin(GREEN_PIN, Pin.OUT, value=0)
