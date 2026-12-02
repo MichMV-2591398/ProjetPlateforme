@@ -1,12 +1,12 @@
 # test_matrix.py — Test de la matrice de DEL 8x8 Keyestudio (puce HT16K33) en I2C.
-# Branchements : VCC -> 3V3 (ou VBUS 5 V si trop faible), GND -> GND, SDA -> D2, SCL -> A5.
+# Branchements : VCC -> 3V3 (ou VBUS 5 V si trop faible), GND -> GND, SDA -> A5, SCL -> D12.
 # Attendu : l'adresse 0x70, puis un coeur, une flèche, un X et un balayage des 64 DEL.
 
 from machine import Pin, I2C
 from time import sleep_ms
 
-SDA_PIN = 5     # D2
-SCL_PIN = 12    # A5
+SDA_PIN = 12    # A5
+SCL_PIN = 47    # D12
 ADDR = 0x70     # interrupteurs d'adresse A0, A1, A2 tous à 0
 ROTATE_180 = True   # matrice montée tête en bas sur la console (même réglage que MATRIX_ROTATE_180 dans main.py)
 
@@ -42,7 +42,7 @@ def show(rows):
 
 if ADDR not in found:
     print("Matrice introuvable à 0x70.")
-    print("- Aucune adresse : vérifie VCC, GND, SDA (D2) et SCL (A5), ou essaie VCC sur VBUS (5 V).")
+    print("- Aucune adresse : vérifie VCC, GND, SDA (A5) et SCL (D12), ou essaie VCC sur VBUS (5 V).")
     print("- Une autre adresse entre 0x70 et 0x77 : change ADDR (interrupteurs d'adresse).")
 else:
     i2c.writeto(ADDR, bytes((0x21,)))         # oscillateur

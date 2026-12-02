@@ -1,7 +1,7 @@
 # Plan électrique — Fast line tracker (à jour au 30 novembre 2026)
 
 Plateforme : **Arduino Nano ESP32 (ABX00083)**, MicroPython. Le code utilise les **numéros GPIO**.
-Schéma : `docs/schema_cablage.svg` — antérieur au passage à la batterie externe et aux modules Keyestudio.
+Schéma : `docs/schema_cablage.svg` (image : `docs/schema_cablage.png`) — à jour pour la batterie externe, la matrice 8x8 et le module LED RGB.
 
 ## Alimentation
 - **Batterie externe USB (5 V)** branchée dans le port USB du Nano.
@@ -48,7 +48,7 @@ Montés sur la console arrière (voir `cad/ASSEMBLAGE.md`). Toujours alimentés 
 |---|---|---|---|
 | Potentiomètre | S, V, G | S → A6, V → 3V3, G → GND | Rien : même branchement qu'avant |
 | Bouton | S, V, G | S → D2, V → 3V3, G → GND | Le module a sa propre résistance (R1). Avec `test/test_button.py`, vérifier si S vaut **1 ou 0 quand on appuie** ; le code supposait jusqu'ici 0 (bouton vers GND + pull-up interne) |
-| LED RGB | G, R, B, V | R → D1, G → A7, B → D6, V → 3V3 | Les résistances sont **sur le module** (plus de résistances externes). « V » indique probablement une **anode commune** : une couleur s'allume quand sa broche est à **0**. Test rapide : V au 3V3, relier R au GND → le rouge doit s'allumer. Si c'est le cas, inverser les valeurs dans `RgbLed` (`main.py` et `test/test_rgb_led.py`) |
+| LED RGB | G, R, B, V | R → D1, G → A7, B → D6, V → 3V3 | Les résistances sont **sur le module** (plus de résistances externes). Module à **anode commune** (confirmé avec `test/test_rgb_led.py`) : une couleur s'allume quand sa broche est à **0**. `main.py` et les tests en tiennent compte |
 
 ## Composants et remarques
 - **Matrice de DEL 8x8 Keyestudio (HT16K33)** — composant nouveau, I2C adresse 0x70 (interrupteurs A0-A2 à 0). Keyestudio indique 4,5-5,5 V : essayer 3V3 d'abord ; sinon VCC sur VBUS.

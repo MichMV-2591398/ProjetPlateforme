@@ -8,9 +8,8 @@
 #                                 V -> 3V3 (rail +), G -> GND (rail -)
 #   Potentiomètre : gauche -> 3V3, milieu -> A6, droite -> GND
 #   HC-SR04 : VCC -> 3V3, GND -> GND, TRIG -> D10, ECHO -> D11
-#   LED RGB (cathode commune) : R -> 220 Ω -> D1, G -> 100 Ω -> A7, B -> 100 Ω -> D6,
-#                               patte la plus longue -> GND
-#   Matrice 8x8 I2C : VCC -> 3V3 (ou VBUS 5 V), GND -> GND, SDA -> D2, SCL -> A5
+#   Module LED RGB (anode commune) : R -> D1, G -> A7, B -> D6, V -> 3V3
+#   Matrice 8x8 I2C : VCC -> 3V3 (ou VBUS 5 V), GND -> GND, SDA -> A5, SCL -> D12
 #   TB6612 : VM -> VBUS (USB) ou batterie, VCC et STBY -> 3V3, GND -> GND
 #            D3 -> PWMA, D4 -> AIN1, D5 -> AIN2 (moteur gauche sur AO1/AO2)
 #            D9 -> PWMB, D7 -> BIN1, D8 -> BIN2 (moteur droit sur BO1/BO2)
@@ -25,7 +24,7 @@ POT_PIN = 13                    # A6
 TRIG_PIN = 21                   # D10
 ECHO_PIN = 38                   # D11
 LED_R, LED_G, LED_B = 43, 14, 9 # D1, A7, D6 (rouge déplacé de D13 vers D1)
-I2C_SDA, I2C_SCL = 5, 12        # D2, A5
+I2C_SDA, I2C_SCL = 12, 47       # A5, D12
 PWMA, AIN1, AIN2 = 6, 7, 8      # D3, D4, D5
 PWMB, BIN1, BIN2 = 18, 10, 17   # D9, D7, D8
 
@@ -138,7 +137,7 @@ class Ultrasonic:
 
 
 class RgbLed:
-    """LED RGB à cathode commune : chaque couleur est allumée (1) ou éteinte (0)."""
+    """Module LED RGB à anode commune : une couleur s'allume quand sa broche est à 0."""
 
     COLORS = {
         "off":    (0, 0, 0),
@@ -149,17 +148,17 @@ class RgbLed:
     }
 
     def __init__(self, r_pin, g_pin, b_pin):
-        self.r = Pin(r_pin, Pin.OUT, value=0)
-        self.g = Pin(g_pin, Pin.OUT, value=0)
-        self.b = Pin(b_pin, Pin.OUT, value=0)
+        self.r = Pin(r_pin, Pin.OUT, value=1)   # 1 = éteint
+        self.g = Pin(g_pin, Pin.OUT, value=1)
+        self.b = Pin(b_pin, Pin.OUT, value=1)
 
     def show(self, color, now=0, blink_ms=0):
         if blink_ms and (now // blink_ms) % 2:   # moitié « éteinte » du clignotement
             color = "off"
         r, g, b = self.COLORS[color]
-        self.r.value(r)
-        self.g.value(g)
-        self.b.value(b)
+        self.r.value(1 - r)
+        self.g.value(1 - g)
+        self.b.value(1 - b)
 
 
 # Motifs 8x8 (une ligne = un octet, bit 7 = colonne de gauche)

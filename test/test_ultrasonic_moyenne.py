@@ -1,8 +1,11 @@
+# test_ultrasonic_moyenne.py — HC-SR04 : distance moyenne sur 5 mesures.
+# Branchements : VCC -> 3V3, GND -> GND, TRIG -> D10, ECHO -> D11.
+
 from machine import Pin, time_pulse_us
 from time import sleep_ms, sleep_us
  
-trig = Pin(5, Pin.OUT)   # D2 = GPIO5
-echo = Pin(6, Pin.IN)    # D3 = GPIO6
+trig = Pin(21, Pin.OUT)  # D10 = GPIO21
+echo = Pin(38, Pin.IN)   # D11 = GPIO38
  
  
 def mesure_cm():
