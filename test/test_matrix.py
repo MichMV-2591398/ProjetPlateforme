@@ -22,9 +22,18 @@ found = i2c.scan()
 print("Appareils I2C trouvés :", [hex(a) for a in found])
 
 
+def reverse_bits(b):
+    """Miroir d'un octet (bit 7 <-> bit 0). MicroPython ne gère pas [::-1] sur les chaînes."""
+    r = 0
+    for _ in range(8):
+        r = (r << 1) | (b & 1)
+        b >>= 1
+    return r
+
+
 def show(rows):
     if ROTATE_180:      # rotation de 180° = lignes inversées + chaque ligne en miroir
-        rows = [int("{:08b}".format(b)[::-1], 2) for b in reversed(rows)]
+        rows = [reverse_bits(b) for b in reversed(rows)]
     data = bytearray(17)
     for r, bits in enumerate(rows):
         data[1 + 2 * r] = bits

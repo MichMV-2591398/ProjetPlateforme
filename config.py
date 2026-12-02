@@ -27,15 +27,9 @@ CLEAR_DIST_CM = 22               # on repart au-dessus de cette distance (hysté
 RESUME_DELAY_MS = 300            # la voie doit rester libre ce temps avant de repartir
 MAX_ULTRASONIC_FAILURES = 10     # mesures sans aucun écho d'affilée = capteur débranché
 
-# ---------------- Batterie (diviseur 20 kΩ / 10 kΩ) ----------------
-BATTERY_PIN = Pins.A5
-DIVIDER_RATIO = 3.0              # (20 k + 10 k) / 10 k
-LOW_BATTERY_V = 6.6              # 3,3 V par cellule
-NO_BATTERY_V = 1.0               # sous cette valeur : pas de batterie (alimenté par USB)
-LOW_BATTERY_DELAY_MS = 2000      # la tension doit rester basse ce temps (évite les fausses alertes)
-BATTERY_PERIOD_MS = 200
-BATTERY_AVERAGE_COUNT = 10       # moyenne glissante sur 10 mesures
-REQUIRE_BATTERY = True           # False : permet de tester sur USB sans batterie (les moteurs restent immobiles)
+# ---------------- Alimentation ----------------
+# Batterie externe USB (5 V) branchée dans le port USB du Nano : VBUS -> VM du TB6612.
+# Plus de batterie 2S ni de diviseur de tension à mesurer.
 
 # ---------------- Potentiomètre (vitesse) ----------------
 POT_PIN = Pins.A6
@@ -48,13 +42,15 @@ BUTTON_PIN = Pins.D2
 DEBOUNCE_MS = 50
 LONG_PRESS_MS = 1500
 
-# ---------------- LED RVB (cathode commune) ----------------
-LED_R, LED_G, LED_B = Pins.D13, Pins.A7, Pins.D6
+# ---------------- Module LED RGB (anode commune, V -> 3V3) ----------------
+LED_R, LED_G, LED_B = Pins.D1, Pins.A7, Pins.D6   # D13 est endommagée sur notre carte
+LED_COMMON_ANODE = True          # une couleur s'allume quand sa broche est à 0
 
-# ---------------- Barre WS2812B ----------------
-STRIP_PIN = Pins.D12
-STRIP_COUNT = 8
-STRIP_BRIGHTNESS = 0.15          # 15 % : limite le courant sur le rail 3V3
+# ---------------- Matrice de DEL 8x8 Keyestudio (HT16K33, I2C) ----------------
+I2C_SDA, I2C_SCL = Pins.A5, Pins.D12
+MATRIX_ADDR = 0x70               # interrupteurs d'adresse A0-A2 à 0
+MATRIX_BRIGHTNESS = 5            # 0 à 15
+MATRIX_ROTATE_180 = True         # matrice montée tête en bas sur la console
 
 # ---------------- Suivi de ligne ----------------
 KP = 22                          # correction (%) par unité de position (-2 à +2)

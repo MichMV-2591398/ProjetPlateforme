@@ -34,10 +34,9 @@ Le prototype est un robot suiveur de ligne rapide, à l'échelle réduite. Il :
 - lit en continu 5 capteurs infrarouges pour savoir où se trouve la ligne ;
 - corrige la vitesse de ses deux roues pour rester centré sur la ligne ;
 - s'arrête devant un obstacle détecté par un capteur ultrason, puis repart quand la voie est libre ;
-- surveille la charge de sa batterie et s'arrête de façon sécuritaire avant qu'elle ne soit trop faible ;
 - signale s'il a perdu la ligne, au lieu de continuer au hasard.
 
-Une personne peut démarrer et arrêter le robot avec un bouton et régler sa vitesse avec un potentiomètre, sans modifier le code. L'état du robot est affiché par une LED RVB et une barre de 8 DEL WS2812B.
+Une personne peut démarrer et arrêter le robot avec un bouton et régler sa vitesse avec un potentiomètre, sans modifier le code. L'état du robot est affiché par une LED RGB et une matrice de DEL 8x8.
 
 ---
 
@@ -46,8 +45,8 @@ Une personne peut démarrer et arrêter le robot avec un bouton et régler sa vi
 > **Fonctionnement :**
 > - Les entrées (à gauche) sont lues et filtrées par le Nano ESP32.
 > - La position de la ligne sert à calculer l'écart de vitesse entre la roue gauche et la roue droite.
-> - La machine à états décide du mode selon la distance de l'obstacle, la charge de la batterie, la présence de la ligne et les appuis sur le bouton.
-> - Les sorties (à droite) dépendent du mode et des mesures : les moteurs bougent, la LED RVB indique l'état et la barre WS2812B affiche la vitesse et le mode.
+> - La machine à états décide du mode selon la distance de l'obstacle, la présence de la ligne et les appuis sur le bouton.
+> - Les sorties (à droite) dépendent du mode et des mesures : les moteurs bougent, la LED RGB indique l'état et la matrice 8x8 affiche la direction et le mode.
 
 ---
 
@@ -55,14 +54,14 @@ Une personne peut démarrer et arrêter le robot avec un bouton et régler sa vi
 
 | Exigence de l'énoncé | Réalisation |
 | :--- | :--- |
-| **Capteur à sortie analogique** | Diviseur de tension sur la batterie (mesure de la charge), lu par l'ADC |
+| **Capteur à sortie analogique** | Potentiomètre (vitesse de base), lu par l'ADC — à faire valider par l'enseignant |
 | **Capteur à sortie numérique** | 5 capteurs de ligne Keyestudio + capteur ultrason HC-SR04 |
 | **Sortie analogique / PWM** | 2 moteurs TT commandés en PWM par le TB6612FNG |
-| **Sortie numérique (marche/arrêt)** | LED RVB d'état (chaque couleur allumée ou éteinte) |
-| **Composant nouveau** | Barre de 8 DEL adressables WS2812B (protocole NeoPixel, 1 fil) |
-| **Au moins 2 modes** | ATTENTE, SUIVI, OBSTACLE, LIGNE PERDUE, BATTERIE FAIBLE |
+| **Sortie numérique (marche/arrêt)** | LED RGB d'état (chaque couleur allumée ou éteinte) |
+| **Composant nouveau** | Matrice de DEL 8x8 Keyestudio (puce HT16K33, bus I2C) |
+| **Au moins 2 modes** | SUIVI, RECHERCHE, OBSTACLE, LIGNE PERDUE, ARRÊT |
 | **Interaction locale** | Bouton (changer de mode) + potentiomètre (vitesse de base) |
-| **Rétroaction perceptible** | Mouvement + lumière (LED RVB et barre WS2812B) |
+| **Rétroaction perceptible** | Mouvement + lumière (LED RGB et matrice 8x8) |
 | **Fonctionnement autonome** | Démarre seul à la mise sous tension (`main.py`) |
 
 ---
@@ -77,28 +76,24 @@ Une personne peut démarrer et arrêter le robot avec un bouton et régler sa vi
 | 1 | Roue folle à bille | Appui arrière |
 | 5 | Capteurs de suivi de ligne Keyestudio | Détection de la ligne |
 | 1 | Capteur ultrason HC-SR04 (alimenté en 3,3 V) | Détection d'obstacle |
-| 1 | Barre WS2812B 8 DEL + résistance 330 Ω | Affichage de la vitesse et du mode |
-| 1 | LED RGB | État du robot |
-| 1 | Bouton poussoir | Changement de mode |
-| 1 | Potentiomètre 10 kΩ | Réglage de la vitesse |
-| 2 | Résistances 20 kΩ et 10 kΩ | Diviseur de mesure de la batterie |
-| 1 | Batterie 2S 7,4 V (2× 18650) + boîtier + chargeur | Alimentation |
-| 1 | Interrupteur ON/OFF | Coupure générale |
+| 1 | Matrice de DEL 8x8 Keyestudio (HT16K33, I2C) | Affichage de la direction et du mode |
+| 1 | Module LED RGB Keyestudio (résistances intégrées) | État du robot |
+| 1 | Module bouton Keyestudio | Changement de mode |
+| 1 | Module potentiomètre Keyestudio 10 kΩ | Réglage de la vitesse |
+| 1 | Batterie externe USB 5 V (power bank) | Alimentation |
 | 1 | Châssis imprimé en 3D (voir `cad/`) | Structure |
 | 1 | Mini breadboard + fils Dupont | Raccordement |
 ---
 
 ## 5. Schéma de câblage
 
-* Version vectorielle : `docs/schema_cablage.svg`
+* Image : [`docs/schema_cablage.png`](docs/schema_cablage.png) — version vectorielle : `docs/schema_cablage.svg`
 * Le plan électrique détaillé (calculs, justification des raccordements, sécurité) se trouve dans [`docs/PLAN_ELECTRIQUE.md`](docs/PLAN_ELECTRIQUE.md).
 
 ### Alimentation
-- Batterie 2S (7,4 V), puis interrupteur, puis bus +7,4 V. Ce bus alimente :
-  - `VIN` du Nano ESP32 ;
-  - `VM` du TB6612FNG (moteurs) ;
-  - le diviseur de mesure de la batterie.
-- `3V3` du Nano, puis rail 3V3 : capteurs de ligne, HC-SR04, barre WS2812B, `VCC` et `STBY` du TB6612, potentiomètre.
+- Batterie externe USB (5 V) branchée dans le port USB du Nano ESP32.
+- `VBUS` (5 V) du Nano, puis `VM` du TB6612FNG (moteurs).
+- `3V3` du Nano, puis rail 3V3 : capteurs de ligne, HC-SR04, matrice 8x8, modules potentiomètre, bouton et LED RGB, `VCC` et `STBY` du TB6612.
 - Toutes les masses sont communes.
 
 ---
@@ -114,26 +109,27 @@ Une personne peut démarrer et arrêter le robot avec un bouton et régler sa vi
 | **A2** | 3 | Capteur de ligne S3 (centre) | Entrée numérique |
 | **A3** | 4 | Capteur de ligne S4 | Entrée numérique |
 | **A4** | 11 | Capteur de ligne S5 (extrême droite) | Entrée numérique |
-| **A5** | 12 | Diviseur batterie 20 kΩ / 10 kΩ | Entrée analogique (ADC) |
+| **A5** | 12 | Matrice 8x8 — SDA | I2C |
 | **A6** | 13 | Potentiomètre 10 kΩ (curseur) | Entrée analogique (ADC) |
-| **A7** | 14 | LED RVB — vert (via 100 Ω) | Sortie numérique |
-| **D2** | 5 | Bouton de mode (autre patte → GND) | Entrée numérique, pull-up interne |
+| **A7** | 14 | LED RGB — vert | Sortie numérique |
+| **D1** | 43 | LED RGB — rouge (D13 est endommagée sur notre carte) | Sortie numérique |
+| **D2** | 5 | Bouton de mode | Entrée numérique, pull-up interne |
 | **D3** | 6 | TB6612 PWMA (vitesse moteur gauche) | Sortie PWM |
 | **D4** | 7 | TB6612 AIN1 | Sortie numérique |
 | **D5** | 8 | TB6612 AIN2 | Sortie numérique |
-| **D6** | 9 | LED RVB — bleu (via 100 Ω) | Sortie numérique |
+| **D6** | 9 | LED RGB — bleu | Sortie numérique |
 | **D7** | 10 | TB6612 BIN1 | Sortie numérique |
 | **D8** | 17 | TB6612 BIN2 | Sortie numérique |
 | **D9** | 18 | TB6612 PWMB (vitesse moteur droit) | Sortie PWM |
 | **D10** | 21 | HC-SR04 TRIG | Sortie numérique |
 | **D11** | 38 | HC-SR04 ECHO | Entrée numérique |
-| **D12** | 47 | Barre WS2812B DIN (via 330 Ω) | Sortie numérique série |
-| **D13** | 48 | LED RVB — rouge (via 220 Ω) | Sortie numérique |
-| **VIN** | — | Bus +7,4 V | Alimentation |
+| **D12** | 47 | Matrice 8x8 — SCL | I2C |
+| **VBUS** | — | VM du TB6612 (5 V de la batterie externe) | Alimentation |
 | **3V3** | — | Rail 3V3 | Alimentation |
 | **GND** | — | Rail GND commun | Masse |
 
 La broche `STBY` du TB6612 est reliée en permanence au rail 3V3, ce qui laisse le pilote toujours actif.
+Le module LED RGB est à anode commune : une couleur s'allume quand sa broche est à 0. Détails : [`docs/PLAN_ELECTRIQUE.md`](docs/PLAN_ELECTRIQUE.md).
 
 ---
 
@@ -144,7 +140,7 @@ Le travail est partagé en deux volets. Chaque membre fait ses propres commits p
 | Volet | Responsable | Tâches |
 | :--- | :--- | :--- |
 | **Matériel et mouvement** | David | Câblage et alimentation (batterie, interrupteur, rail 3V3), châssis imprimé en 3D, classe Moteurs (TB6612FNG, PWM), lecture et calibration des 5 capteurs de ligne, algorithme de suivi (position pondérée et correction proportionnelle). |
-| **Interaction, sécurité et rétroaction** | Michael | HC-SR04 (distance, obstacle), mesure de la batterie (diviseur, filtrage, seuil), potentiomètre et bouton (anti-rebond, appui court ou long), LED RVB et barre WS2812B (`affichage.py`), machine à états et gestion des erreurs. |
+| **Interaction, sécurité et rétroaction** | Michael | HC-SR04 (distance, obstacle), mesure de la batterie (diviseur, filtrage, seuil), potentiomètre et bouton (anti-rebond, appui court ou long), LED RGB et barre WS2812B (`affichage.py`), machine à états et gestion des erreurs. |
 | **Commun** | Les deux | Programmes de test dans `test/`, intégration dans `main.py`, `README`, vidéo de secours, journal de contribution. |
 
 

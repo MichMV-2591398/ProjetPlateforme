@@ -1,3 +1,7 @@
+# test_rgb_led.py — Test du module LED RGB d'état (anode commune).
+# Branchements : R -> D1, G -> A7, B -> D6, V -> 3V3 (résistances sur le module).
+# Chaque couleur s'allume pendant 1,5 s.
+
 from machine import Pin
 from time import sleep_ms
 
