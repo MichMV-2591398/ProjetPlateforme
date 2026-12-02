@@ -26,6 +26,7 @@ OBSTACLE_DIST_CM = 15            # on s'arrête sous cette distance
 CLEAR_DIST_CM = 22               # on repart au-dessus de cette distance (hystérésis)
 RESUME_DELAY_MS = 300            # la voie doit rester libre ce temps avant de repartir
 MAX_ULTRASONIC_FAILURES = 10     # mesures sans aucun écho d'affilée = capteur débranché
+REQUIRE_ULTRASONIC = True        # False : le robot roule même si le HC-SR04 ne répond pas
 
 # ---------------- Alimentation ----------------
 # Batterie externe USB (5 V) branchée dans le port USB du Nano : VBUS -> VM du TB6612.
@@ -57,7 +58,12 @@ KP = 22                          # correction (%) par unité de position (-2 à 
 LINE_LOST_MS = 400               # temps de recherche avant de déclarer la ligne perdue
 SEARCH_SPEED = 35                # % pendant la courte recherche de la ligne
 
+# ---------------- Machine à états ----------------
+STARTUP_CHECK_MS = 700           # vérification au démarrage (le HC-SR04 fait une dizaine de mesures)
+READY_MS = 1500                  # durée du vert « tout est beau » avant l'attente
+REFUSED_SIGNAL_MS = 1000         # durée du rouge quand on appuie avec la vitesse à 0 %
+LOOP_MS = 5                      # pause de la boucle principale
+
 # ---------------- Affichage et débogage ----------------
 DISPLAY_PERIOD_MS = 50
 DEBUG_PERIOD_MS = 500
-REFUSED_SIGNAL_MS = 1000         # durée du signal orange quand un démarrage est refusé
