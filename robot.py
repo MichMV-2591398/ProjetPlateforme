@@ -46,11 +46,20 @@ class Robot:
         self.indicator.off()
         self.display.clear()
 
+    def describe_line(self):
+        """Les 5 capteurs de gauche à droite, ex. « S1=0 S2=1 S3=1 S4=0 S5=0  [.##..] »
+        (# = ligne noire sous le capteur)."""
+        if not self.line:
+            return "capteurs : pas encore lus"
+        labels = " ".join("S{}={}".format(i + 1, s) for i, s in enumerate(self.line))
+        bar = "".join("#" if s else "." for s in self.line)
+        return "{}  [{}]".format(labels, bar)
+
     def describe(self):
         d = self.distance_sensor.distance_cm()
         left, right = self.drive.speeds()
-        return "capteurs={}  pos={:+.1f}  dist={:>5}  vitesse={:3d}%  G={:4d}%  D={:4d}%  {}".format(
-            "".join(str(s) for s in self.line), self.follower.position,
+        return "{}  pos={:+.1f}  dist={:>5}  vitesse={:3d}%  G={:4d}%  D={:4d}%  {}".format(
+            self.describe_line(), self.follower.position,
             "--" if d is None else "{:.0f}cm".format(d),
             self.speed, int(left), int(right), self.state)
 

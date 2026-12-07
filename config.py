@@ -13,8 +13,8 @@ ALL_BLACK_MS = 300               # 5 capteurs « noirs » plus longtemps que ça
 PWMA, AIN1, AIN2 = Pins.D3, Pins.D4, Pins.D5   # moteur gauche
 PWMB, BIN1, BIN2 = Pins.D9, Pins.D7, Pins.D8   # moteur droit
 PWM_FREQ = 1000                  # Hz
-INVERT_LEFT = False              # mettre True si le moteur tourne à l'envers
-INVERT_RIGHT = False
+INVERT_LEFT = True               # True : le moteur tournait à l'envers (câblage AO1/AO2 inversé)
+INVERT_RIGHT = False             # le moteur droit tournait déjà dans le bon sens
 MAX_RAMP = 8                     # variation max de vitesse (%) par mise à jour : évite les chutes de tension
 MOTORS_PERIOD_MS = 10
 
@@ -67,3 +67,5 @@ LOOP_MS = 5                      # pause de la boucle principale
 # ---------------- Affichage et débogage ----------------
 DISPLAY_PERIOD_MS = 50
 DEBUG_PERIOD_MS = 500
+PRINT_LINE_CHANGES = True        # affiche les 5 capteurs dès que l'un d'eux change d'état
+                                 # (mettre False si la console ralentit trop le suivi)

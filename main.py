@@ -50,10 +50,14 @@ def main():
     robot = build_robot(ticks_ms())
     print("Fast line tracker : vérification... (Ctrl+C pour arrêter)")
     t_debug = ticks_ms()
+    last_line = None
     try:
         while True:
             now = ticks_ms()
             robot.update(now)
+            if cfg.PRINT_LINE_CHANGES and robot.line != last_line:
+                last_line = robot.line
+                print("capteurs :", robot.describe_line())
             if ticks_diff(now, t_debug) >= cfg.DEBUG_PERIOD_MS:
                 t_debug = now
                 print(robot.describe())
