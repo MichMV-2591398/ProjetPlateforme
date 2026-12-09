@@ -18,12 +18,18 @@ def clamp(value, low=-100, high=100):
 class KeyestudioLineSensors(LineSensorArray):
     """5 capteurs IR Keyestudio à sortie numérique."""
 
-    def __init__(self, pins, black_value=1):
+    def __init__(self, pins, black_value=1, samples=5):
         self._pins = [Pin(p, Pin.IN) for p in pins]
         self._black = black_value       # valeur lue au-dessus de la ligne noire
+        self._samples = samples
 
     def read(self):
-        return tuple(1 if p.value() == self._black else 0 for p in self._pins)
+        # Vote majoritaire : le comparateur du module oscille près de son seuil (bord de la ligne)
+        votes = [0] * len(self._pins)
+        for _ in range(self._samples):
+            for i, p in enumerate(self._pins):
+                votes[i] += p.value() == self._black
+        return tuple(1 if v * 2 > self._samples else 0 for v in votes)
 
 
 # ---------- Moteurs ----------
