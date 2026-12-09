@@ -239,16 +239,9 @@ def percent_rows(value):
     value = max(0, min(100, int(value)))
     rows = [0] * 8
 
-    if value >= 100:
-        # Motif « 100 » sur 5 lignes (r = 0..4)
-        hundred = [
-            0b10000000 | (DIGITS[0][r] << 3) | DIGITS[0][r]
-            for r in range(5)
-        ]
-        # Rotation de 180° du bloc de 5 lignes si le « 100 » apparaît tête en bas
-        hundred = [reverse_bits(b) for b in reversed(hundred)]
+    if value >= 100:            # « 100 » : un 1 étroit + deux 0 collés
         for r in range(5):
-            rows[r] = hundred[r]
+            rows[r] = 0b10000000 | (DIGITS[0][r] << 3) | DIGITS[0][r]
     else:
         tens, units = divmod(value, 10)
         for r in range(5):

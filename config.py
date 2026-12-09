@@ -51,7 +51,7 @@ LED_COMMON_ANODE = True          # une couleur s'allume quand sa broche est à 0
 I2C_SDA, I2C_SCL = Pins.A5, Pins.D12
 MATRIX_ADDR = 0x70               # interrupteurs d'adresse A0-A2 à 0
 MATRIX_BRIGHTNESS = 5            # 0 à 15
-MATRIX_ROTATE_180 = True         # matrice montée tête en bas sur la console
+MATRIX_ROTATE_180 = False        # True affichait les chiffres tête en bas
 
 # ---------------- Suivi de ligne ----------------
 KP = 15                          # correction (%) par unité de position (-2 à +2) ; 22 faisait zigzaguer
