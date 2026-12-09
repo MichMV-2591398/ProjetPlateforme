@@ -8,7 +8,7 @@ from interfaces import FOLLOWING, SEARCHING, LINE_LOST, LIFTED
 
 class LineFollower:
     def __init__(self, weights, kp, ki, kd, integral_max, period_ms,
-                 search_speed, lost_ms, all_black_ms):
+                 search_speed, gap_ms, sweep_ms, lost_ms, all_black_ms):
         self.weights = weights          # poids de chaque capteur, de gauche à droite
         self.kp = kp                    # correction (%) par unité de position
         self.ki = ki                    # correction (%) par unité de position x seconde
@@ -16,6 +16,8 @@ class LineFollower:
         self.integral_max = integral_max  # anti-emballement du terme I (unités x s)
         self.period_ms = period_ms      # le PID est calculé à cette période fixe
         self.search_speed = search_speed
+        self.gap_ms = gap_ms            # durée où l'on garde la dernière correction (ligne entre 2 capteurs)
+        self.sweep_ms = sweep_ms        # durée du premier pivot du balayage
         self.lost_ms = lost_ms          # durée de la recherche avant d'abandonner
         self.all_black_ms = all_black_ms
         self.position = 0               # dernière position connue : -2 (gauche) à +2 (droite)
@@ -68,16 +70,24 @@ class LineFollower:
             correction = self._pid(now)
             return base_speed + correction, base_speed - correction, FOLLOWING
 
-        # Ligne perdue : le PID repartira à neuf quand on la retrouvera
+        lost_for = ticks_diff(now, self._t_line_seen)
+        if lost_for >= self.lost_ms:
+            return 0, 0, LINE_LOST
+
+        # Ligne vue en dernier sous un capteur intérieur : elle est sans doute entre deux capteurs
+        # (plus étroite que leur écart), on garde un instant la dernière correction
+        if abs(self.position) < max(self.weights) and lost_for < self.gap_ms:
+            correction = self._pid(now)
+            return base_speed + correction, base_speed - correction, FOLLOWING
+
+        # Ligne introuvable : le PID repartira à neuf quand on la retrouvera
         self._reset_pid(now)
 
-        # Ligne perdue depuis peu : on pivote du côté où on l'a vue en dernier
-        if ticks_diff(now, self._t_line_seen) < self.lost_ms:
-            s = self.search_speed
-            if self.position < 0:
-                return -s, s, SEARCHING
-            if self.position > 0:
-                return s, -s, SEARCHING
-            return s, s, SEARCHING
-
-        return 0, 0, LINE_LOST
+        # Balayage : pivot du côté où on l'a vue en dernier (gauche si elle était au centre)
+        # pendant sweep_ms, puis de l'autre côté pendant 2 x sweep_ms, et ainsi de suite
+        t = max(0, lost_for - self.gap_ms)
+        turn = 1 if self.position > 0 else -1
+        if t >= self.sweep_ms and ((t - self.sweep_ms) // (2 * self.sweep_ms)) % 2 == 0:
+            turn = -turn
+        s = self.search_speed * turn
+        return s, -s, SEARCHING

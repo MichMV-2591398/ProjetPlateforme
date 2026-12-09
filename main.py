@@ -40,8 +40,8 @@ def build_robot(now):
         display=Ht16k33Matrix(cfg.I2C_SDA, cfg.I2C_SCL, cfg.MATRIX_ADDR,
                               cfg.MATRIX_BRIGHTNESS, cfg.MATRIX_ROTATE_180),
         follower=LineFollower(cfg.LINE_WEIGHTS, cfg.KP, cfg.KI, cfg.KD, cfg.INTEGRAL_MAX,
-                              cfg.PID_PERIOD_MS, cfg.SEARCH_SPEED,
-                              cfg.LINE_LOST_MS, cfg.ALL_BLACK_MS),
+                              cfg.PID_PERIOD_MS, cfg.SEARCH_SPEED, cfg.GAP_MS,
+                              cfg.SWEEP_MS, cfg.LINE_LOST_MS, cfg.ALL_BLACK_MS),
         settings=cfg,
         now=now,
     )

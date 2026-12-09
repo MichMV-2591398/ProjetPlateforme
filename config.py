@@ -13,7 +13,7 @@ ALL_BLACK_MS = 300               # 5 capteurs « noirs » plus longtemps que ça
 PWMA, AIN1, AIN2 = Pins.D3, Pins.D4, Pins.D5   # moteur gauche
 PWMB, BIN1, BIN2 = Pins.D9, Pins.D7, Pins.D8   # moteur droit
 PWM_FREQ = 1000                  # Hz
-INVERT_LEFT = True               # True : le moteur tournait à l'envers (câblage AO1/AO2 inversé)
+INVERT_LEFT = False              # testé le 2026-12-09 : True faisait reculer la roue gauche
 INVERT_RIGHT = False             # le moteur droit tournait déjà dans le bon sens
 MAX_RAMP = 8                     # variation max de vitesse (%) par mise à jour : évite les chutes de tension
 MOTORS_PERIOD_MS = 10
@@ -54,13 +54,15 @@ MATRIX_BRIGHTNESS = 5            # 0 à 15
 MATRIX_ROTATE_180 = True         # matrice montée tête en bas sur la console
 
 # ---------------- Suivi de ligne ----------------
-KP = 22                          # correction (%) par unité de position (-2 à +2)
+KP = 15                          # correction (%) par unité de position (-2 à +2) ; 22 faisait zigzaguer
 KI = 5                           # corrige une dérive qui dure (0 = désactivé) ; monter doucement
-KD = 0.5                         # freine les zigzags (0 = désactivé) ; monter si le robot oscille
+KD = 0                           # 0.5 donnait des à-coups de 25 % : capteurs tout-ou-rien, la dérivée ne fait que des pics
 INTEGRAL_MAX = 2                 # limite du terme I (unités x s) : KI x 2 = 10 % de correction max
 PID_PERIOD_MS = 20               # période de calcul du PID
-LINE_LOST_MS = 400               # temps de recherche avant de déclarer la ligne perdue
-SEARCH_SPEED = 35                # % pendant la courte recherche de la ligne
+GAP_MS = 400                     # ligne entre deux capteurs : on garde la dernière correction ce temps
+SEARCH_SPEED = 35                # % des roues pendant le balayage (pivot sur place)
+SWEEP_MS = 300                   # premier pivot du balayage ; ensuite 2 x SWEEP_MS de chaque côté
+LINE_LOST_MS = 2000              # temps total de recherche avant de déclarer la ligne perdue (arrêt)
 
 # ---------------- Machine à états ----------------
 STARTUP_CHECK_MS = 700           # vérification au démarrage (le HC-SR04 fait une dizaine de mesures)
