@@ -55,6 +55,10 @@ MATRIX_ROTATE_180 = True         # matrice montée tête en bas sur la console
 
 # ---------------- Suivi de ligne ----------------
 KP = 22                          # correction (%) par unité de position (-2 à +2)
+KI = 5                           # corrige une dérive qui dure (0 = désactivé) ; monter doucement
+KD = 0.5                         # freine les zigzags (0 = désactivé) ; monter si le robot oscille
+INTEGRAL_MAX = 2                 # limite du terme I (unités x s) : KI x 2 = 10 % de correction max
+PID_PERIOD_MS = 20               # période de calcul du PID
 LINE_LOST_MS = 400               # temps de recherche avant de déclarer la ligne perdue
 SEARCH_SPEED = 35                # % pendant la courte recherche de la ligne
 
