@@ -27,7 +27,7 @@
 Dans les entrepôts et les usines, des robots mobiles suivent des lignes tracées au sol pour transporter du matériel. Ces robots doivent :
 - aller le plus vite possible sans quitter leur trajet ;
 - s'arrêter d'eux-mêmes si quelque chose bloque le passage ;
-- signaler clairement leur état aux personnes autour, par exemple quand la batterie est faible ou quand ils ont perdu leur trajet.
+- signaler clairement leur état aux personnes autour, par exemple quand un obstacle les bloque ou quand ils ont perdu leur trajet.
 
 ### Fonction du prototype
 Le prototype est un robot suiveur de ligne rapide, à l'échelle réduite. Il :
@@ -46,7 +46,7 @@ Une personne peut démarrer et arrêter le robot avec un bouton et régler sa vi
 > - Les entrées (à gauche) sont lues et filtrées par le Nano ESP32.
 > - La position de la ligne sert à calculer l'écart de vitesse entre la roue gauche et la roue droite.
 > - La machine à états décide du mode selon la distance de l'obstacle, la présence de la ligne et les appuis sur le bouton.
-> - Les sorties (à droite) dépendent du mode et des mesures : les moteurs bougent, la LED RGB indique l'état et la matrice 8x8 affiche la direction et le mode.
+> - Les sorties (à droite) dépendent du mode et des mesures : les moteurs bougent, la LED RGB indique l'état et la matrice 8x8 affiche la vitesse choisie (en attente), la direction (en suivi) ou un symbole d'état.
 
 ---
 
@@ -59,8 +59,8 @@ Une personne peut démarrer et arrêter le robot avec un bouton et régler sa vi
 | **Sortie analogique / PWM** | 2 moteurs TT commandés en PWM par le TB6612FNG |
 | **Sortie numérique (marche/arrêt)** | LED RGB d'état (chaque couleur allumée ou éteinte) |
 | **Composant nouveau** | Matrice de DEL 8x8 Keyestudio (puce HT16K33, bus I2C) |
-| **Au moins 2 modes** | SUIVI, RECHERCHE, OBSTACLE, LIGNE PERDUE, ARRÊT |
-| **Interaction locale** | Bouton (changer de mode) + potentiomètre (vitesse de base) |
+| **Au moins 2 modes** | VÉRIFICATION, PRÊT, ATTENTE, REFUS, SUIVI, RECHERCHE, LIGNE PERDUE, SOULEVÉ, OBSTACLE, ERREUR (`interfaces.py`) |
+| **Interaction locale** | Bouton (démarrer / arrêter) + potentiomètre (vitesse de base) |
 | **Rétroaction perceptible** | Mouvement + lumière (LED RGB et matrice 8x8) |
 | **Fonctionnement autonome** | Démarre seul à la mise sous tension (`main.py`) |
 
@@ -78,7 +78,7 @@ Une personne peut démarrer et arrêter le robot avec un bouton et régler sa vi
 | 1 | Capteur ultrason HC-SR04 (alimenté en 3,3 V) | Détection d'obstacle |
 | 1 | Matrice de DEL 8x8 Keyestudio (HT16K33, I2C) | Affichage de la direction et du mode |
 | 1 | Module LED RGB Keyestudio (résistances intégrées) | État du robot |
-| 1 | Module bouton Keyestudio | Changement de mode |
+| 1 | Module bouton Keyestudio | Démarrer / arrêter |
 | 1 | Module potentiomètre Keyestudio 10 kΩ | Réglage de la vitesse |
 | 1 | Batterie externe USB 5 V (power bank) | Alimentation |
 | 1 | Châssis imprimé en 3D (voir `cad/`) | Structure |
@@ -139,9 +139,11 @@ Le travail est partagé en deux volets. Chaque membre fait ses propres commits p
 
 | Volet | Responsable | Tâches |
 | :--- | :--- | :--- |
-| **Matériel et mouvement** | David | Câblage et alimentation (batterie, interrupteur, rail 3V3), châssis imprimé en 3D, classe Moteurs (TB6612FNG, PWM), lecture et calibration des 5 capteurs de ligne, algorithme de suivi (position pondérée et correction proportionnelle). |
-| **Interaction, sécurité et rétroaction** | Michael | HC-SR04 (distance, obstacle), mesure de la batterie (diviseur, filtrage, seuil), potentiomètre et bouton (anti-rebond, appui court ou long), LED RGB et barre WS2812B (`affichage.py`), machine à états et gestion des erreurs. |
+| **Matériel et mouvement** | David | Câblage et alimentation (batterie externe USB, rail 3V3), châssis imprimé en 3D, classe Moteurs (TB6612FNG, PWM), lecture et calibration des 5 capteurs de ligne, algorithme de suivi (position pondérée, PID, balayage quand la ligne est perdue). |
+| **Interaction, sécurité et rétroaction** | Michael | HC-SR04 (distance, obstacle), potentiomètre et bouton (anti-rebond), LED RGB et matrice 8x8 (HT16K33), machine à états et gestion des erreurs. |
 | **Commun** | Les deux | Programmes de test dans `test/`, intégration dans `main.py`, `README`, vidéo de secours, journal de contribution. |
+
+> *Mise à jour : la batterie 2S (interrupteur, mesure de tension), la barre WS2812B et l'écran OLED prévus au départ ont été abandonnés au profit de la batterie externe USB et de la matrice 8x8.*
 
 
 ---
@@ -150,9 +152,21 @@ Le travail est partagé en deux volets. Chaque membre fait ses propres commits p
 
 ### Prérequis
 - Firmware MicroPython pour Arduino Nano ESP32 installé sur la carte (disponible via *Arduino Lab for MicroPython* ou [micropython.org](https://micropython.org)).
-- *Thonny* ou *Arduino Lab for MicroPython* pour copier les fichiers sur la carte.
+- [`mpremote`](https://docs.micropython.org/en/latest/reference/mpremote.html) (ou l'extension Pymakr de VS Code) pour copier les fichiers sur la carte.
 
 ### Étapes
 1. Cloner le dépôt :
    ```bash
-   git clone [https://github.com/MichMV-2591398/ProjetPlateforme.git](https://github.com/MichMV-2591398/ProjetPlateforme.git)
+   git clone https://github.com/MichMV-2591398/ProjetPlateforme.git
+   cd ProjetPlateforme
+   ```
+2. Brancher le Nano ESP32 en USB (fermer Pymakr ou tout autre programme qui utilise le port série).
+3. Copier les fichiers sur la carte, puis la redémarrer :
+   ```bash
+   mpremote connect /dev/ttyACM0 fs cp boot.py config.py interfaces.py main.py materiel.py pins.py robot.py suivi_ligne.py : + reset
+   ```
+4. Au démarrage, `main.py` s'exécute seul : vérification (LED verte si tout est beau), puis attente (LED orange).
+   Choisir la vitesse au potentiomètre (affichée sur la matrice) et appuyer sur le bouton pour partir.
+5. Pour voir l'état du robot dans la console : `mpremote connect /dev/ttyACM0 repl`. Les réglages (vitesses, PID, seuils) se changent dans `config.py`.
+
+Les programmes de `test/` vérifient chaque pièce séparément : les copier et les lancer un à un, par exemple `mpremote connect /dev/ttyACM0 run test/test_line_sensors.py`.
