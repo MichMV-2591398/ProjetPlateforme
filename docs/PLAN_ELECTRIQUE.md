@@ -1,4 +1,4 @@
-# Plan électrique — Fast line tracker (à jour au 30 novembre 2026)
+# Plan électrique — Fast line tracker (à jour au 12 décembre 2026)
 
 Plateforme : **Arduino Nano ESP32 (ABX00083)**, MicroPython. Le code utilise les **numéros GPIO**.
 Schéma : `docs/schema_cablage.svg` (image : `docs/schema_cablage.png`) — à jour pour la batterie externe, la matrice 8x8 et le module LED RGB.
@@ -52,7 +52,7 @@ Montés sur la console arrière (voir `cad/ASSEMBLAGE.md`). Toujours alimentés 
 
 ## Composants et remarques
 - **Matrice de DEL 8x8 Keyestudio (HT16K33)** — composant nouveau, I2C adresse 0x70 (interrupteurs A0-A2 à 0). Keyestudio indique 4,5-5,5 V : essayer 3V3 d'abord ; sinon VCC sur VBUS.
-- **HC-SR04** en 3,3 V : ne répondait pas lors des tests. Si besoin de 5 V : VCC → VBUS et **diviseur 1 kΩ / 2 kΩ obligatoire sur ECHO** (ECHO → 1 kΩ → D11 → 2 kΩ → GND).
+- **HC-SR04** en 3,3 V : fonctionne (le robot exige qu'il réponde au démarrage, `REQUIRE_ULTRASONIC = True`). S'il cessait de répondre, passer en 5 V : VCC → VBUS et **diviseur 1 kΩ / 2 kΩ obligatoire sur ECHO** (ECHO → 1 kΩ → D11 → 2 kΩ → GND).
 - **Potentiomètre** : seul capteur analogique depuis le passage à la batterie externe — **à faire valider par l'enseignant**.
 - **Découplage recommandé** : 470 µF entre VM et GND du TB6612, 0,1 µF sur les bornes de chaque moteur. Facultatif : à ajouter si le Nano redémarre quand les moteurs démarrent ou changent de sens.
 

@@ -37,7 +37,7 @@ try:
         show(red, green, blue)
         sleep_ms(1500)
 
-    print("Clignotement rouge (batterie faible)")
+    print("Clignotement rouge (ligne perdue)")
     for _ in range(6):
         show(1, 0, 0)
         sleep_ms(250)

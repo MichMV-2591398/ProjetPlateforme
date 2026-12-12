@@ -1,5 +1,5 @@
 # test_motors.py — Test des 2 moteurs TT avec le TB6612FNG.
-# Branchements : VM -> VBUS (test USB) ou batterie, VCC et STBY -> 3V3, GND -> GND.
+# Branchements : VM -> VBUS (USB ou batterie externe), VCC et STBY -> 3V3, GND -> GND.
 #   Moteur gauche : D3 -> PWMA, D4 -> AIN1, D5 -> AIN2, moteur sur AO1/AO2
 #   Moteur droit  : D9 -> PWMB, D7 -> BIN1, D8 -> BIN2, moteur sur BO1/BO2
 # Surélève le robot : les roues doivent tourner dans le vide.

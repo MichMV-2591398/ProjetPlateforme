@@ -3,7 +3,7 @@
 #
 # Branchements :
 #   Potentiomètre : patte gauche -> 3V3, patte du milieu -> A6, patte droite -> GND
-#   TB6612 : VM -> VBUS (test USB) ou batterie, VCC et STBY -> 3V3, GND -> GND
+#   TB6612 : VM -> VBUS (USB ou batterie externe), VCC et STBY -> 3V3, GND -> GND
 #   Moteur gauche : D3 -> PWMA, D4 -> AIN1, D5 -> AIN2, moteur sur AO1/AO2
 #   Moteur droit  : D9 -> PWMB, D7 -> BIN1, D8 -> BIN2, moteur sur BO1/BO2
 # Surélève le robot : les roues doivent tourner dans le vide. Ctrl+C pour arrêter.

@@ -5,7 +5,7 @@
 #   Capteurs (gauche -> droite) : S1 -> A0, S2 -> A1, S3 -> A2, S4 -> A3, S5 -> A4
 #                                 V -> 3V3 (rail +), G -> GND (rail -)
 #   Potentiomètre : gauche -> 3V3, milieu -> A6, droite -> GND
-#   TB6612 : VM -> VBUS (USB) ou batterie, VCC et STBY -> 3V3, GND -> GND
+#   TB6612 : VM -> VBUS (USB ou batterie externe), VCC et STBY -> 3V3, GND -> GND
 #            D3 -> PWMA, D4 -> AIN1, D5 -> AIN2 (moteur gauche sur AO1/AO2)
 #            D9 -> PWMB, D7 -> BIN1, D8 -> BIN2 (moteur droit sur BO1/BO2)
 # Ctrl+C pour arrêter.
@@ -21,7 +21,7 @@ PWMB, BIN1, BIN2 = 18, 10, 17   # D9, D7, D8
 
 # ---------- Réglages ----------
 WEIGHTS = (-2, -1, 0, 1, 2)     # poids de chaque capteur
-KP = 22                         # force de la correction (à ajuster sur la piste)
+KP = 15                         # force de la correction (22 faisait zigzaguer, comme dans config.py)
 MIN_SPEED = 25                  # % : sous cette valeur les moteurs TT calent
 LINE_LOST_MS = 400              # temps de recherche avant d'arrêter
 SEARCH_SPEED = 35               # % pendant la recherche de la ligne
